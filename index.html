@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How well do you know me? ♡</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Georgia, serif;
+  background: linear-gradient(135deg, #ffe6ef, #f9d5e3, #fff0f5);
+  color: #81475d;
+  padding: 20px;
+}
+
+.container {
+  max-width: 650px;
+  margin: 30px auto;
+  background: rgba(255,255,255,.85);
+  border-radius: 25px;
+  padding: 28px 22px;
+  box-shadow: 0 10px 35px #c77c9933;
+}
+
+header {
+  text-align: center;
+}
+
+.heart {
+  font-size: 42px;
+  animation: beat 1.5s infinite;
+}
+
+@keyframes beat {
+  50% { transform: scale(1.15); }
+}
+
+h1 {
+  font-size: 29px;
+  color: #a65377;
+  line-height: 1.3;
+}
+
+.subtitle {
+  color: #a77a8c;
+  font-size: 15px;
+}
+
+.progress {
+  height: 9px;
+  background: #f6dce6;
+  border-radius: 20px;
+  margin: 25px 0;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #ce7e9e;
+  transition: .3s;
+}
+
+.question {
+  background: #fff8fb;
+  padding: 19px;
+  border-radius: 17px;
+  margin: 17px 0;
+  border: 1px solid #f5dce6;
+}
+
+.question h3 {
+  font-size: 17px;
+  margin-top: 0;
+}
+
+.option {
+  display: block;
+  background: white;
+  padding: 12px;
+  margin: 9px 0;
+  border-radius: 12px;
+  border: 1px solid #f0d6e0;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.option:hover {
+  background: #fce5ed;
+}
+
+.option input {
+  accent-color: #c36d91;
+  margin-right: 8px;
+}
+
+button {
+  width: 100%;
+  border: none;
+  border-radius: 15px;
+  padding: 16px;
+  background: #c87998;
+  color: white;
+  font-size: 17px;
+  font-family: inherit;
+  cursor: pointer;
+  margin-top: 15px;
+  transition: .2s;
+}
+
+button:hover {
+  background: #aa587a;
+  transform: translateY(-2px);
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+#result {
+  display: none;
+  text-align: center;
+  padding: 20px 5px;
+}
+
+.score {
+  font-size: 55px;
+  color: #bd6c8d;
+  margin: 15px;
+}
+
+#resultMessage {
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+.footer {
+  text-align: center;
+  color: #bd8ca0;
+  margin-top: 25px;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <div class="heart">♡</div>
+  <h1>Наскільки добре ти мене знаєш?</h1>
+  <p class="subtitle">
+    20 запитань про мене. Перевір, наскільки ти уважний 💌
+  </p>
+</header>
+
+<div id="quiz">
+  <div class="progress">
+    <div class="progress-bar" id="progress"></div>
+  </div>
+
+  <p id="counter">Відповіді: 0 / 20</p>
+
+  <div id="questions"></div>
+
+  <button id="finish" onclick="finishQuiz()" disabled>
+    Дізнатися результат ♡
+  </button>
+</div>
+
+<div id="result">
+  <div class="heart">💗</div>
+  <h2>Твій результат!</h2>
+  <div class="score" id="score"></div>
+  <p id="resultMessage"></p>
+  <button onclick="showAnswers()">Переглянути відповіді</button>
+  <div id="answersReview"></div>
+  <button onclick="restart()">Пройти ще раз ↻</button>
+</div>
+
+<div class="footer">
+  Made with love ♡
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+{
+q:"Які фрукти я люблю найбільше?",
+o:["Полуницю, вишню, яблука","Інжир, кавун, банан","Манго, персики, виноград","Апельсини, груші, ківі"],
+a:1
+},
+{
+q:"Які мої улюблені квіти?",
+o:["Троянди та тюльпани","Ромашки та лаванда","Гортензії та півонії","Орхідеї та лілії"],
+a:2
+},
+{
+q:"Який мій улюблений колір?",
+o:["Тільки рожевий","Чорний та білий","Усі, крім занадто яскравих","Тільки пастельні відтінки"],
+a:2
+},
+{
+q:"Яка моя улюблена пора року?",
+o:["Весна","Літо","Осінь","Зима"],
+a:3
+},
+{
+q:"Яка моя улюблена тварина?",
+o:["Собаки","Коти","Кролики","Хом'яки"],
+a:1
+},
+{
+q:"Що я найбільше ціную в людях?",
+o:["Гроші та статус","Почуття гумору","Взаємоповагу","Зовнішність"],
+a:2
+},
+{
+q:"Що мене найшвидше дратує?",
+o:["Коли мене не слухають","Погані оцінки","Коли немає інтернету","Коли йде дощ"],
+a:1
+},
+{
+q:"Чого я найбільше боюся?",
+o:["Тільки висоти","Павуків","Багато чого","Темряви"],
+a:2
+},
+{
+q:"Що може зіпсувати мені настрій?",
+o:["Тільки погана погода","Майже все","Коли немає солодкого","Коли скасовують плани"],
+a:1
+},
+{
+q:"Який мій улюблений місяць?",
+o:["Грудень","Лютий","Січень","Червень"],
+a:2
+},
+{
+q:"Яка моя улюблена страва?",
+o:["Піца","Суші бургер","Паста","Бургери"],
+a:1
+},
+{
+q:"Що я найбільше люблю робити у вільний час?",
+o:["Читати книги","Гуляти з друзями","Спати","Займатися спортом"],
+a:2
+},
+{
+q:"Який подарунок мене найбільше порадує?",
+o:["Дорогий телефон","Букет зі ста троянд","Щирий подарунок від душі","Брендовий одяг"],
+a:2
+},
+{
+q:"Як я можу описати свій характер?",
+o:["Серйозна та сувора","Добра, але не відповідальна","Сором'язлива та холодна","Завжди відповідальна та спокійна"],
+a:1
+},
+{
+q:"Що я люблю більше?",
+o:["Ранок","Вечір","Полудень","Ніч без сну"],
+a:1
+},
+{
+q:"Що я оберу для відпочинку?",
+o:["Гори","Ліс","Море","Село"],
+a:2
+},
+{
+q:"Які жанри фільмів мені подобаються?",
+o:["Жахи та бойовики","Комедії та фантастика","Романтика та детективи","Документальні фільми"],
+a:2
+},
+{
+q:"Що для мене найважливіше у стосунках?",
+o:["Дорогі подарунки та сюрпризи","Увага, вірність і спільні інтереси","Постійне листування","Красиві фотографії разом"],
+a:1
+},
+{
+q:"У які країни я мрію поїхати?",
+o:["Франція та Іспанія","Греція та Італія","Японія та Китай","США та Канада"],
+a:1
+},
+{
+q:"Яка моя найбільша мрія?",
+o:["Стати відомою блогеркою","Купити дорогий автомобіль","Успішна кар'єра та щаслива сім'я","Об'їздити весь світ"],
+a:2
+}
+];
+
+const answers = {};
+
+function renderQuestions() {
+  const box = document.getElementById("questions");
+
+  questions.forEach((q,i) => {
+    const div = document.createElement("div");
+    div.className = "question";
+
+    div.innerHTML = `
+      <h3>${i+1}. ${q.q}</h3>
+      ${q.o.map((option,j) => `
+        <label class="option">
+          <input type="radio" name="q${i}" value="${j}">
+          ${option}
+        </label>
+      `).join("")}
+    `;
+
+    box.appendChild(div);
+  });
+
+  document.querySelectorAll("input").forEach(input => {
+    input.addEventListener("change", () => {
+      const i = Number(input.name.slice(1));
+      answers[i] = Number(input.value);
+      updateProgress();
+    });
+  });
+}
+
+function updateProgress() {
+  const count = Object.keys(answers).length;
+
+  document.getElementById("counter").textContent =
+    `Відповіді: ${count} / 20`;
+
+  document.getElementById("progress").style.width =
+    (count / 20 * 100) + "%";
+
+  document.getElementById("finish").disabled = count !== 20;
+}
+
+function finishQuiz() {
+  let score = 0;
+
+  questions.forEach((q,i) => {
+    if (answers[i] === q.a) score++;
+  });
+
+  document.getElementById("quiz").style.display = "none";
+  document.getElementById("result").style.display = "block";
+
+  document.getElementById("score").textContent =
+    score + " / 20";
+
+  let message = "";
+
+  if (score >= 18) {
+    message = "Ти знаєш мене неймовірно добре! 🥹💗";
+  } else if (score >= 14) {
+    message = "Дуже хороший результат! Ти уважний до мене 💕";
+  } else if (score >= 10) {
+    message = "Непогано! Але тобі ще є що про мене дізнатися 🌷";
+  } else {
+    message = "Нам є про що поговорити! 😂💗";
+  }
+
+  document.getElementById("resultMessage").textContent = message;
+}
+
+function showAnswers() {
+  const box = document.getElementById("answersReview");
+
+  box.innerHTML = "<h3>Правильні відповіді 💌</h3>";
+
+  questions.forEach((q,i) => {
+    const correct = answers[i] === q.a;
+
+    box.innerHTML += `
+      <div class="question" style="text-align:left">
+        <b>${i+1}. ${q.q}</b><br>
+        ${correct ? "✅" : "❌"} ${q.o[q.a]}
+      </div>
+    `;
+  });
+}
+
+function restart() {
+  Object.keys(answers).forEach(k => delete answers[k]);
+
+  document.getElementById("questions").innerHTML = "";
+  document.getElementById("quiz").style.display = "block";
+  document.getElementById("result").style.display = "none";
+  document.getElementById("answersReview").innerHTML = "";
+
+  renderQuestions();
+  updateProgress();
+}
+
+renderQuestions();
+
+</script>
+</body>
+</html>
